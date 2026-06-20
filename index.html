@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boutique Tornasol | Sistema de gestión</title>
+  <style>
+    :root {
+      --ink: #20242c;
+      --muted: #68707d;
+      --line: #dde3eb;
+      --surface: #ffffff;
+      --soft: #f6f8fb;
+      --deep: #131821;
+      --violet: #6b4ca0;
+      --cyan: #28b8c9;
+      --rose: #d6427b;
+      --gold: #d6a848;
+      --green: #2c9b74;
+      --danger: #c84646;
+      --shadow: 0 18px 45px rgba(32, 36, 44, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--soft);
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 22px 16px;
+      background:
+        linear-gradient(180deg, rgba(40, 184, 201, .12), transparent 24%),
+        linear-gradient(145deg, rgba(107, 76, 160, .3), rgba(214, 66, 123, .08) 38%, transparent 65%),
+        var(--deep);
+      color: #f8fbff;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 24px;
+      padding: 8px;
+    }
+
+    .brand img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 18px;
+      letter-spacing: .02em;
+    }
+
+    .brand span {
+      display: block;
+      color: #aab4c1;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav button {
+      border: 0;
+      width: 100%;
+      min-height: 42px;
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: #d7dee8;
+      background: transparent;
+      text-align: left;
+    }
+
+    .nav button:hover,
+    .nav button.active {
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+    }
+
+    .sidebar-tools {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, .12);
+    }
+
+    .sidebar-tools .btn {
+      width: 100%;
+      min-height: 38px;
+      color: #fff;
+      background: rgba(255, 255, 255, .1);
+      border-color: rgba(255, 255, 255, .18);
+    }
+
+    .content {
+      min-width: 0;
+      padding: 26px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .topbar h1 {
+      margin: 0 0 6px;
+      font-size: clamp(26px, 4vw, 42px);
+      line-height: 1.05;
+    }
+
+    .topbar p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 720px;
+    }
+
+    .hero-media {
+      width: 180px;
+      height: 120px;
+      flex: 0 0 auto;
+      object-fit: cover;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat, .panel, .record {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat {
+      padding: 16px;
+      min-height: 104px;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .stat strong {
+      font-size: 28px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .panel p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      color: #4d5664;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      min-height: 38px;
+      padding: 8px 10px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      min-height: 38px;
+      padding: 8px 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #fff;
+      background: var(--violet);
+      font-weight: 800;
+    }
+
+    .btn.secondary {
+      color: var(--ink);
+      background: #fff;
+      border-color: var(--line);
+    }
+
+    .btn.danger {
+      background: var(--danger);
+    }
+
+    .btn.small {
+      min-height: 34px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .search {
+      max-width: 340px;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      min-height: 38px;
+      padding: 8px 10px;
+      background: #fff;
+    }
+
+    .records {
+      display: grid;
+      gap: 10px;
+    }
+
+    .record {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .record-main {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .record h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #28313b;
+      background: #edf2f7;
+    }
+
+    .badge.cyan { background: rgba(40, 184, 201, .18); color: #087987; }
+    .badge.rose { background: rgba(214, 66, 123, .16); color: #9b1f55; }
+    .badge.gold { background: rgba(214, 168, 72, .2); color: #85601a; }
+    .badge.green { background: rgba(44, 155, 116, .18); color: #157050; }
+    .badge.red { background: rgba(200, 70, 70, .16); color: #9b2b2b; }
+
+    .catalog {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .product {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .swatch {
+      height: 120px;
+      background:
+        linear-gradient(135deg, rgba(107, 76, 160, .86), rgba(40, 184, 201, .8), rgba(214, 66, 123, .82)),
+        url("6.png") center/cover;
+    }
+
+    .product-body {
+      padding: 14px;
+    }
+
+    .product h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .about-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .schema-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .schema-tags span {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      color: #3d4653;
+    }
+
+    th {
+      color: #4b5563;
+      background: #f8fafc;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .notice {
+      margin-top: 12px;
+      padding: 12px;
+      border-left: 4px solid var(--cyan);
+      background: #edfaff;
+      color: #25505a;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .notice.error {
+      border-left-color: var(--danger);
+      background: #fff1f1;
+      color: #8b2b2b;
+    }
+
+    .notice.success {
+      border-left-color: var(--green);
+      background: #effaf5;
+      color: #176849;
+    }
+
+    .sale-summary {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .sale-summary div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .sale-summary strong {
+      color: var(--ink);
+      font-size: 18px;
+    }
+
+    .report-print {
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 20;
+      background: #171b22;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: .2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1040px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+      .nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .grid, .stats, .about-grid { grid-template-columns: 1fr 1fr; }
+      .catalog { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .content { padding: 18px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .hero-media { width: 100%; height: 150px; }
+      .nav, .grid, .stats, .catalog, .row, .about-grid { grid-template-columns: 1fr; }
+      .record-main, .toolbar { flex-direction: column; align-items: stretch; }
+      .sidebar { padding: 16px; }
+      .brand { margin-bottom: 14px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .sidebar, .topbar, .stats, .toast, .btn, .search { display: none !important; }
+      .app { display: block; }
+      .content { padding: 0; }
+      .view { display: none !important; }
+      #reportes { display: block !important; }
+      .panel, .record, .table-wrap {
+        box-shadow: none;
+        border-color: #cfd6df;
+      }
+      .report-print {
+        display: block;
+        margin-bottom: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="6-removebg-preview.png" alt="Logo Boutique Tornasol">
+        <div>
+          <strong>Boutique Tornasol</strong>
+          <span>Ropa reactiva a luz y temperatura</span>
+        </div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-tools">
+        <button class="btn secondary" type="button" onclick="restoreSeedData()">Restaurar datos de ejemplo</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="topbar">
+        <div>
+          <h1>Sistema de gestión para ropa tornasol</h1>
+          <p>Control operativo para catálogo, existencias, proveedores, clientes, ventas, facturación y devoluciones de prendas que cambian de color según luz o temperatura.</p>
+        </div>
+        <img class="hero-media" src="6.png" alt="Diseño tornasol de la boutique">
+      </section>
+
+      <section class="stats" id="stats"></section>
+
+      <section class="view active" id="dashboard">
+        <div class="grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Operación del día</h2>
+                <p>Resumen editable desde los módulos del sistema.</p>
+              </div>
+            </div>
+            <div class="records" id="dashboardRecords"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Alertas de inventario</h2>
+                <p>Productos con existencia baja o solicitudes pendientes.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Producto</th><th>Stock</th><th>Condición</th><th>Estado</th></tr></thead>
+                <tbody id="stockAlerts"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="catalogo"></section>
+      <section class="view" id="productos"></section>
+      <section class="view" id="inventario"></section>
+      <section class="view" id="ventas"></section>
+      <section class="view" id="clientes"></section>
+      <section class="view" id="proveedores"></section>
+      <section class="view" id="pedidos"></section>
+      <section class="view" id="facturas"></section>
+      <section class="view" id="devoluciones"></section>
+      <section class="view" id="reportes"></section>
+      <section class="view" id="acerca"></section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Listo</div>
+
+  <script>
+    const currency = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+    const today = new Date().toISOString().slice(0, 10);
+
+    const modules = [
+      ["dashboard", "⌂", "Inicio"],
+      ["catalogo", "◈", "Catálogo"],
+      ["productos", "◇", "Productos"],
+      ["inventario", "▣", "Inventario"],
+      ["ventas", "$", "Ventas"],
+      ["clientes", "◎", "Clientes"],
+      ["proveedores", "▤", "Proveedores"],
+      ["pedidos", "↧", "Pedidos"],
+      ["facturas", "□", "Facturas"],
+      ["devoluciones", "↺", "Devoluciones"],
+      ["reportes", "▥", "Reportes"],
+      ["acerca", "i", "Acerca"]
+    ];
+
+    const seed = {
+      productos: [
+        { id: 1, nombre: "Luna Evelyn", categoria: "Playera", precio: 150, proveedorId: 1, reaccion: "Luz UV", colores: "Blanco a violeta", stock: 18, minimo: 8 },
+        { id: 2, nombre: "Aurora Termal", categoria: "Sudadera", precio: 420, proveedorId: 1, reaccion: "Temperatura", colores: "Azul a rosa", stock: 6, minimo: 7 },
+        { id: 3, nombre: "Solar Kids", categoria: "Playera infantil", precio: 190, proveedorId: 2, reaccion: "Sol directo", colores: "Crema a turquesa", stock: 12, minimo: 6 },
+        { id: 4, nombre: "Nebula Sport", categoria: "Rompevientos", precio: 560, proveedorId: 3, reaccion: "Frío ambiental", colores: "Gris a azul profundo", stock: 9, minimo: 5 },
+        { id: 5, nombre: "Prisma Urban", categoria: "Gorra", precio: 130, proveedorId: 2, reaccion: "Rayos UV", colores: "Negro a magenta", stock: 20, minimo: 8 }
+      ],
+      clientes: [
+        { id: 1, nombre: "Mariana López", rfc: "LOPM990101AA1", telefono: "5555555555", email: "mariana@mail.com", domicilio: "Av. de las Torres 123", puntos: 36 },
+        { id: 2, nombre: "Carlos Medina", rfc: "MEMC980202BB2", telefono: "5512345678", email: "carlos@mail.com", domicilio: "Centro, Izcalli", puntos: 12 },
+        { id: 3, nombre: "Daniela Torres", rfc: "TODD010303CC3", telefono: "5598765432", email: "daniela@mail.com", domicilio: "Bosques del Lago", puntos: 24 }
+      ],
+      proveedores: [
+        { id: 1, nombre: "Luna Evelyn", telefono: "5555555555", direccion: "Av. de las Torres", contacto: "Evelyn Ramos" },
+        { id: 2, nombre: "Textiles Prisma", telefono: "5588887777", direccion: "Parque Industrial Norte", contacto: "Sofía Castillo" },
+        { id: 3, nombre: "ColorShift MX", telefono: "5570707070", direccion: "Zona Industrial Tultitlán", contacto: "Iván Hernández" }
+      ],
+      ventas: [
+        { id: 1, clienteId: 1, productoId: 1, cantidad: 2, precioUnitario: 150, subtotal: 300, descuento: 0, total: 300, fecha: today, requiereFactura: "Si", factura: "Solicitada" }
+      ],
+      pedidos: [
+        { id: 1, proveedorId: 1, productoId: 2, cantidad: 15, estado: "Solicitado", fechaEntrega: today }
+      ],
+      facturas: [
+        { id: 1, clienteId: 1, ventaId: 1, usoCfdi: "G03", estado: "Pendiente" }
+      ],
+      devoluciones: [
+        { id: 1, clienteId: 2, ventaId: 1, fecha: today, motivo: "Cambio de talla", estado: "En revisión" }
+      ]
+    };
+
+    function cloneData(data) {
+      return JSON.parse(JSON.stringify(data));
+    }
+
+    let state = JSON.parse(localStorage.getItem("tornasolState") || "null") || cloneData(seed);
+
+    function save() {
+      localStorage.setItem("tornasolState", JSON.stringify(state));
+    }
+
+    window.restoreSeedData = function() {
+      state = cloneData(seed);
+      save();
+      render();
+      toast("Datos de ejemplo restaurados");
+    };
+
+    function nextId(collection) {
+      return Math.max(0, ...state[collection].map(item => Number(item.id))) + 1;
+    }
+
+    function productName(id) {
+      return state.productos.find(item => Number(item.id) === Number(id))?.nombre || "Sin producto";
+    }
+
+    function clientName(id) {
+      return state.clientes.find(item => Number(item.id) === Number(id))?.nombre || "Cliente general";
+    }
+
+    function providerName(id) {
+      return state.proveedores.find(item => Number(item.id) === Number(id))?.nombre || "Sin proveedor";
+    }
+
+    function saleSubtotal(sale) {
+      const product = state.productos.find(item => Number(item.id) === Number(sale.productoId));
+      const price = Number(sale.precioUnitario || product?.precio || 0);
+      return price * Number(sale.cantidad || 0);
+    }
+
+    function saleTotal(sale) {
+      if (sale.total !== undefined) return Number(sale.total);
+      return Math.max(0, saleSubtotal(sale) - Number(sale.descuento || 0));
+    }
+
+    function toast(message, type = "success") {
+      const node = document.getElementById("toast");
+      node.textContent = message;
+      node.style.background = type === "error" ? "var(--danger)" : "#171b22";
+      node.classList.add("show");
+      setTimeout(() => node.classList.remove("show"), 1800);
+    }
+
+    function renderNav() {
+      document.getElementById("nav").innerHTML = modules.map(([id, icon, label]) => `
+        <button type="button" data-view="${id}" class="${id === "dashboard" ? "active" : ""}" title="${label}">
+          <span>${icon}</span><span>${label}</span>
+        </button>
+      `).join("");
+
+      document.querySelectorAll("[data-view]").forEach(button => {
+        button.addEventListener("click", () => showView(button.dataset.view));
+      });
+    }
+
+    function showView(id) {
+      document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
+      document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === id));
+      document.getElementById(id).classList.add("active");
+      render();
+    }
+
+    function renderStats() {
+      const salesAmount = state.ventas.reduce((sum, sale) => sum + saleTotal(sale), 0);
+      const low = state.productos.filter(product => Number(product.stock) <= Number(product.minimo)).length;
+      const pendingReturns = state.devoluciones.filter(item => item.estado !== "Cerrada").length;
+      const stats = [
+        ["Productos", state.productos.length, "Total de prendas registradas"],
+        ["Ventas registradas", state.ventas.length, "Operaciones capturadas"],
+        ["Clientes", state.clientes.length, "Clientes en historial"],
+        ["Stock bajo", low, "Productos por reabastecer"],
+        ["Ingresos simulados", currency.format(salesAmount), "Total vendido"],
+        ["Devoluciones pendientes", pendingReturns, "Casos abiertos"]
+      ];
+      document.getElementById("stats").innerHTML = stats.map(item => `
+        <article class="stat"><span>${item[2]}</span><strong>${item[1]}</strong><div class="meta">${item[0]}</div></article>
+      `).join("");
+    }
+
+    function renderDashboard() {
+      const recentSales = state.ventas.slice(-3).reverse();
+      document.getElementById("dashboardRecords").innerHTML = recentSales.length ? recentSales.map(sale => `
+        <article class="record">
+          <div class="record-main">
+            <div>
+              <h3>Venta #${sale.id} · ${clientName(sale.clienteId)}</h3>
+              <div class="meta">${productName(sale.productoId)} · ${sale.cantidad} pieza(s) · ${sale.fecha}</div>
+            </div>
+            <strong>${currency.format(saleTotal(sale))}</strong>
+          </div>
+          <div class="badges">
+            <span class="badge green">Subtotal ${currency.format(saleSubtotal(sale))}</span>
+            <span class="badge rose">Descuento ${currency.format(Number(sale.descuento || 0))}</span>
+            <span class="badge gold">${sale.factura}</span>
+          </div>
+        </article>
+      `).join("") : `<div class="notice">Aún no hay ventas registradas.</div>`;
+
+      document.getElementById("stockAlerts").innerHTML = state.productos.map(product => `
+        <tr>
+          <td>${product.nombre}</td>
+          <td>${product.stock}</td>
+          <td>${product.reaccion}</td>
+          <td><span class="badge ${Number(product.stock) <= Number(product.minimo) ? "red" : "green"}">${Number(product.stock) <= Number(product.minimo) ? "Bajo" : "Suficiente"}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function options(collection, selected, labeler) {
+      return state[collection].map(item => `<option value="${item.id}" ${Number(selected) === Number(item.id) ? "selected" : ""}>${labeler(item)}</option>`).join("");
+    }
+
+    function renderCatalog() {
+      document.getElementById("catalogo").innerHTML = `
+        <div class="panel">
+          <div class="panel-head">
+            <div><h2>Catálogo público</h2><p>Vista para consultar prendas, precio, reacción y disponibilidad.</p></div>
+          </div>
+          <div class="catalog">
+            ${state.productos.map(product => `
+              <article class="product">
+                <div class="swatch"></div>
+                <div class="product-body">
+                  <h3>${product.nombre}</h3>
+                  <div class="meta">${product.categoria} · ${product.colores}</div>
+                  <p>${product.reaccion}: cambio visible bajo condiciones controladas.</p>
+                  <div class="badges">
+                    <span class="badge rose">${currency.format(product.precio)}</span>
+                    <span class="badge ${Number(product.stock) > 0 ? "green" : "red"}">${product.stock} disponibles</span>
+                  </div>
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCrud(config) {
+      const rows = state[config.key];
+      document.getElementById(config.view).innerHTML = `
+        <div class="grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h2>${config.title}</h2><p>${config.help}</p></div>
+            </div>
+            <form class="form" data-form="${config.key}" novalidate>
+              ${config.fields.map(fieldHtml).join("")}
+              ${config.formExtra ? config.formExtra() : ""}
+              <div class="notice" data-message="${config.key}" hidden></div>
+              <div class="actions">
+                <button class="btn" type="submit">Guardar</button>
+                <button class="btn secondary" type="reset">Limpiar</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="toolbar">
+              <div><h2>Registros</h2><p>${rows.length} elemento(s)</p></div>
+              <input class="search" data-search="${config.key}" placeholder="Buscar">
+            </div>
+            <div class="records" id="${config.key}Records">${recordsHtml(config, rows)}</div>
+          </div>
+        </div>
+      `;
+
+      const form = document.querySelector(`[data-form="${config.key}"]`);
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(form));
+        const message = form.querySelector(`[data-message="${config.key}"]`);
+        const requiredError = validateRequired(config, data);
+        if (requiredError) {
+          showFormMessage(message, requiredError, "error");
+          toast(requiredError, "error");
+          return;
+        }
+        data.id = nextId(config.key);
+        config.normalize?.(data);
+        const validationError = config.validate?.(data);
+        if (validationError) {
+          showFormMessage(message, validationError, "error");
+          toast(validationError, "error");
+          return;
+        }
+        state[config.key].push(data);
+        config.afterSave?.(data);
+        save();
+        form.reset();
+        showFormMessage(message, config.successMessage || "Registro guardado correctamente.", "success");
+        toast(config.successMessage || "Registro guardado");
+        render();
+      });
+
+      config.enhanceForm?.(form);
+
+      document.querySelector(`[data-search="${config.key}"]`).addEventListener("input", event => {
+        const term = event.target.value.toLowerCase();
+        const filtered = state[config.key].filter(item => JSON.stringify(item).toLowerCase().includes(term));
+        document.getElementById(`${config.key}Records`).innerHTML = recordsHtml(config, filtered);
+      });
+    }
+
+    function validateRequired(config, data) {
+      const missing = config.fields.find(field => field.required && String(data[field.name] || "").trim() === "");
+      return missing ? `El campo "${missing.label}" es obligatorio.` : "";
+    }
+
+    function showFormMessage(node, message, type) {
+      node.hidden = false;
+      node.textContent = message;
+      node.classList.remove("error", "success");
+      node.classList.add(type);
+    }
+
+    function fieldHtml(field) {
+      const attrs = [
+        `name="${field.name}"`,
+        field.required ? "required" : "",
+        field.min !== undefined ? `min="${field.min}"` : "",
+        field.max !== undefined ? `max="${field.max}"` : "",
+        field.id ? `id="${field.id}"` : "",
+        field.readonly ? "readonly" : ""
+      ].filter(Boolean).join(" ");
+      if (field.type === "select") {
+        return `<div class="field"><label>${field.label}</label><select ${attrs}>${field.options()}</select></div>`;
+      }
+      if (field.type === "textarea") {
+        return `<div class="field"><label>${field.label}</label><textarea ${attrs}></textarea></div>`;
+      }
+      return `<div class="field"><label>${field.label}</label><input type="${field.type || "text"}" ${attrs} value="${field.value || ""}" step="${field.step || ""}"></div>`;
+    }
+
+    function recordsHtml(config, rows) {
+      if (!rows.length) return `<div class="notice">No hay registros para mostrar.</div>`;
+      return rows.map(item => `
+        <article class="record">
+          <div class="record-main">
+            <div>${config.summary(item)}</div>
+            <button class="btn danger small" type="button" onclick="removeItem('${config.key}', ${item.id})">Eliminar</button>
+          </div>
+          <div class="badges">${config.badges(item)}</div>
+        </article>
+      `).join("");
+    }
+
+    window.removeItem = function(collection, id) {
+      state[collection] = state[collection].filter(item => Number(item.id) !== Number(id));
+      save();
+      toast("Registro eliminado");
+      render();
+    };
+
+    function renderInventory() {
+      const rows = state.productos;
+      document.getElementById("inventario").innerHTML = `
+        <div class="panel">
+          <div class="panel-head">
+            <div><h2>Inventario</h2><p>Actualiza existencias y mínimo requerido por producto.</p></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Producto</th><th>Categoría</th><th>Stock</th><th>Mínimo</th><th>Reacción</th><th>Acción</th></tr></thead>
+              <tbody>
+                ${rows.map(product => `
+                  <tr>
+                    <td>${product.nombre}</td>
+                    <td>${product.categoria}</td>
+                    <td><input aria-label="Stock ${product.nombre}" type="number" min="0" value="${product.stock}" onchange="updateStock(${product.id}, 'stock', this.value)"></td>
+                    <td><input aria-label="Mínimo ${product.nombre}" type="number" min="0" value="${product.minimo}" onchange="updateStock(${product.id}, 'minimo', this.value)"></td>
+                    <td>${product.reaccion}</td>
+                    <td><span class="badge ${Number(product.stock) <= Number(product.minimo) ? "red" : "green"}">${Number(product.stock) <= Number(product.minimo) ? "Comprar" : "OK"}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="notice">El módulo ayuda a decidir pedidos a proveedor cuando el stock cae por debajo del mínimo.</div>
+        </div>
+      `;
+    }
+
+    window.updateStock = function(id, field, value) {
+      const product = state.productos.find(item => Number(item.id) === Number(id));
+      if (product) product[field] = Number(value);
+      save();
+      renderStats();
+      renderDashboard();
+    };
+
+    function renderReports() {
+      const salesAmount = state.ventas.reduce((sum, sale) => sum + saleTotal(sale), 0);
+      const lowStock = state.productos.filter(product => Number(product.stock) <= Number(product.minimo));
+      const pendingReturns = state.devoluciones.filter(item => item.estado !== "Cerrada");
+      const rows = state.productos.map(product => {
+        const sold = state.ventas.filter(sale => Number(sale.productoId) === Number(product.id)).reduce((sum, sale) => sum + Number(sale.cantidad), 0);
+        return { product, sold };
+      }).sort((a, b) => b.sold - a.sold);
+
+      document.getElementById("reportes").innerHTML = `
+        <div class="report-print">
+          <h1>Boutique Tornasol</h1>
+          <p>Reporte operativo generado el ${today}</p>
+        </div>
+        <div class="grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Reporte ejecutivo</h2>
+            <p>Indicadores principales para revisar ventas, catálogo y atención a clientes.</p>
+              </div>
+              <button class="btn" type="button" onclick="window.print()">Imprimir reporte</button>
+            </div>
+            <div class="records" style="margin-top:14px">
+              <article class="record"><h3>Ingresos capturados</h3><strong>${currency.format(salesAmount)}</strong></article>
+              <article class="record"><h3>Ventas registradas</h3><strong>${state.ventas.length}</strong></article>
+              <article class="record"><h3>Productos con stock bajo</h3><strong>${lowStock.length}</strong></article>
+              <article class="record"><h3>Facturas pendientes</h3><strong>${state.facturas.filter(item => item.estado !== "Emitida").length}</strong></article>
+              <article class="record"><h3>Devoluciones activas</h3><strong>${pendingReturns.length}</strong></article>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>Productos más vendidos</h2>
+            <div class="table-wrap" style="margin-top:14px">
+              <table>
+                <thead><tr><th>Producto</th><th>Categoría</th><th>Vendidos</th><th>Stock</th></tr></thead>
+                <tbody>${rows.map(row => `<tr><td>${row.product.nombre}</td><td>${row.product.categoria}</td><td>${row.sold}</td><td>${row.product.stock}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAbout() {
+      const modulesIncluded = modules
+        .filter(([id]) => id !== "acerca")
+        .map(([, , label]) => label);
+
+      document.getElementById("acerca").innerHTML = `
+        <div class="about-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Acerca del sistema</h2>
+                <p>Documentación breve del prototipo para entrega universitaria.</p>
+              </div>
+            </div>
+            <h3>Objetivo</h3>
+            <p>Administrar la operación básica de una boutique dedicada a vender ropa tornasol, es decir, prendas que cambian de color según condiciones como luz solar, luz UV o temperatura.</p>
+            <h3>Módulos incluidos</h3>
+            <ul class="about-list">
+              ${modulesIncluded.map(label => `<li>${label}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h2>Tecnologías usadas</h2>
+            <ul class="about-list">
+              <li>HTML para la estructura del sitio.</li>
+              <li>CSS interno para diseño responsive y presentación administrativa.</li>
+              <li>JavaScript para formularios, cálculos, validaciones y reportes.</li>
+              <li>localStorage para guardar datos directamente en el navegador.</li>
+            </ul>
+            <div class="notice">
+              El uso de localStorage permite entregar un archivo HTML funcional sin instalar servidor, PHP o conexión a MySQL en la computadora donde se revise.
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Relación con phpMyAdmin</h2>
+            <p>El prototipo conserva la lógica de la base de datos preparada en phpMyAdmin. Las pantallas del sistema corresponden a las tablas principales del proyecto.</p>
+            <div class="schema-tags">
+              <span>clientes</span>
+              <span>productos</span>
+              <span>proveedores</span>
+              <span>inventario</span>
+              <span>ventas</span>
+              <span>detalle_ventas</span>
+              <span>facturas</span>
+              <span>devoluciones</span>
+              <span>pedidos</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Datos de ejemplo</h2>
+            <p>El sistema abre con productos, clientes, proveedores, ventas, pedidos, facturas y devoluciones precargadas para facilitar la exposición.</p>
+            <div class="records">
+              <article class="record"><h3>Productos precargados</h3><strong>${seed.productos.length}</strong></article>
+              <article class="record"><h3>Clientes precargados</h3><strong>${seed.clientes.length}</strong></article>
+              <article class="record"><h3>Proveedores precargados</h3><strong>${seed.proveedores.length}</strong></article>
+            </div>
+            <div class="notice">Usa el botón “Restaurar datos de ejemplo” del menú lateral si necesitas regresar el sistema a su estado inicial.</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function salePreviewHtml() {
+      return `
+        <div class="sale-summary" data-sale-summary>
+          <div><span>Precio unitario</span><strong data-sale-price>${currency.format(0)}</strong></div>
+          <div><span>Subtotal</span><strong data-sale-subtotal>${currency.format(0)}</strong></div>
+          <div><span>Descuento</span><strong data-sale-discount>${currency.format(0)}</strong></div>
+          <div><span>Total a cobrar</span><strong data-sale-total>${currency.format(0)}</strong></div>
+          <div><span>Inventario disponible</span><strong data-sale-stock>0</strong></div>
+        </div>
+      `;
+    }
+
+    function updateSalePreview(form) {
+      const product = state.productos.find(item => Number(item.id) === Number(form.productoId.value));
+      const quantity = Number(form.cantidad.value || 0);
+      const discount = Number(form.descuento.value || 0);
+      const price = Number(product?.precio || 0);
+      const subtotal = price * quantity;
+      const total = Math.max(0, subtotal - discount);
+      const stock = Number(product?.stock || 0);
+      form.querySelector("[data-sale-price]").textContent = currency.format(price);
+      form.querySelector("[data-sale-subtotal]").textContent = currency.format(subtotal);
+      form.querySelector("[data-sale-discount]").textContent = currency.format(discount);
+      form.querySelector("[data-sale-total]").textContent = currency.format(total);
+      form.querySelector("[data-sale-stock]").textContent = `${stock} pieza(s)`;
+      form.cantidad.max = stock;
+
+      const message = form.querySelector('[data-message="ventas"]');
+      if (product && stock <= Number(product.minimo)) {
+        showFormMessage(message, `Aviso: ${product.nombre} tiene inventario bajo. Disponible: ${stock}, mínimo: ${product.minimo}.`, "error");
+      } else if (message.textContent.includes("inventario bajo")) {
+        message.hidden = true;
+      }
+    }
+
+    const configs = {
+      productos: {
+        view: "productos",
+        key: "productos",
+        title: "Productos",
+        help: "Registra prendas con propiedades de cambio por luz o temperatura.",
+        fields: [
+          { name: "nombre", label: "Nombre", required: true },
+          { name: "categoria", label: "Categoría", required: true },
+          { name: "precio", label: "Precio", type: "number", step: "0.01", required: true },
+          { name: "proveedorId", label: "Proveedor", type: "select", options: () => options("proveedores", null, item => item.nombre) },
+          { name: "reaccion", label: "Condición de cambio", required: true },
+          { name: "colores", label: "Transición de color", required: true },
+          { name: "stock", label: "Stock inicial", type: "number", value: "0", required: true },
+          { name: "minimo", label: "Mínimo", type: "number", value: "5", required: true }
+        ],
+        normalize: data => { data.precio = Number(data.precio); data.stock = Number(data.stock); data.minimo = Number(data.minimo); },
+        summary: item => `<h3>${item.nombre}</h3><div class="meta">${item.categoria} · ${providerName(item.proveedorId)} · ${item.colores}</div>`,
+        badges: item => `<span class="badge rose">${currency.format(item.precio)}</span><span class="badge cyan">${item.reaccion}</span><span class="badge ${Number(item.stock) <= Number(item.minimo) ? "red" : "green"}">${item.stock} en stock</span>`
+      },
+      ventas: {
+        view: "ventas",
+        key: "ventas",
+        title: "Ventas",
+        help: "Captura ventas y descuenta existencias del inventario.",
+        fields: [
+          { name: "clienteId", label: "Cliente", type: "select", options: () => options("clientes", null, item => item.nombre) },
+          { name: "productoId", label: "Producto", type: "select", options: () => options("productos", null, item => item.nombre) },
+          { name: "cantidad", label: "Cantidad", type: "number", value: "1", min: "1", required: true },
+          { name: "descuento", label: "Descuento", type: "number", step: "0.01", min: "0", value: "0" },
+          { name: "fecha", label: "Fecha", type: "date", value: today, required: true },
+          { name: "requiereFactura", label: "¿Requiere factura?", type: "select", options: () => `<option value="No">No</option><option value="Si">Sí</option>` }
+        ],
+        formExtra: salePreviewHtml,
+        normalize: data => {
+          const product = state.productos.find(item => Number(item.id) === Number(data.productoId));
+          data.cantidad = Number(data.cantidad);
+          data.descuento = Number(data.descuento || 0);
+          data.precioUnitario = Number(product?.precio || 0);
+          data.subtotal = data.precioUnitario * data.cantidad;
+          data.total = Math.max(0, data.subtotal - data.descuento);
+          data.factura = data.requiereFactura === "Si" ? "Solicitada" : "No requerida";
+        },
+        validate: data => {
+          const product = state.productos.find(item => Number(item.id) === Number(data.productoId));
+          if (!product) return "Selecciona un producto válido.";
+          if (data.cantidad <= 0) return "La cantidad debe ser mayor a cero.";
+          if (data.cantidad > Number(product.stock)) return `No hay suficiente inventario. ${product.nombre} tiene ${product.stock} pieza(s) disponibles.`;
+          if (data.descuento < 0) return "El descuento no puede ser negativo.";
+          if (data.descuento > data.subtotal) return "El descuento no puede ser mayor al subtotal.";
+          return "";
+        },
+        afterSave: data => {
+          const product = state.productos.find(item => Number(item.id) === Number(data.productoId));
+          if (product) product.stock = Math.max(0, Number(product.stock) - Number(data.cantidad));
+          if (data.requiereFactura === "Si") {
+            state.facturas.push({
+              id: nextId("facturas"),
+              clienteId: data.clienteId,
+              ventaId: data.id,
+              usoCfdi: "G03",
+              estado: "Pendiente"
+            });
+          }
+        },
+        enhanceForm: form => {
+          ["change", "input"].forEach(eventName => form.addEventListener(eventName, () => updateSalePreview(form)));
+          updateSalePreview(form);
+        },
+        successMessage: "Venta registrada, total calculado e inventario actualizado.",
+        summary: item => `<h3>Venta #${item.id} · ${clientName(item.clienteId)}</h3><div class="meta">${productName(item.productoId)} · ${item.cantidad} pieza(s) · ${item.fecha}</div>`,
+        badges: item => `<span class="badge cyan">Subtotal ${currency.format(saleSubtotal(item))}</span><span class="badge rose">Desc. ${currency.format(Number(item.descuento || 0))}</span><span class="badge green">Total ${currency.format(saleTotal(item))}</span><span class="badge gold">${item.factura}</span>`
+      },
+      clientes: {
+        view: "clientes",
+        key: "clientes",
+        title: "Clientes",
+        help: "Administra datos fiscales, contacto y programa de puntos.",
+        fields: [
+          { name: "nombre", label: "Nombre completo", required: true },
+          { name: "rfc", label: "RFC" },
+          { name: "telefono", label: "Teléfono" },
+          { name: "email", label: "Correo", type: "email" },
+          { name: "domicilio", label: "Domicilio", type: "textarea" },
+          { name: "puntos", label: "Puntos", type: "number", value: "0" }
+        ],
+        normalize: data => { data.puntos = Number(data.puntos || 0); },
+        summary: item => `<h3>${item.nombre}</h3><div class="meta">${item.email || "Sin correo"} · ${item.telefono || "Sin teléfono"}</div>`,
+        badges: item => `<span class="badge cyan">${item.rfc || "Sin RFC"}</span><span class="badge green">${item.puntos} puntos</span>`
+      },
+      proveedores: {
+        view: "proveedores",
+        key: "proveedores",
+        title: "Proveedores",
+        help: "Registra contactos de suministro para prendas reactivas.",
+        fields: [
+          { name: "nombre", label: "Proveedor", required: true },
+          { name: "contacto", label: "Contacto" },
+          { name: "telefono", label: "Teléfono" },
+          { name: "direccion", label: "Dirección", type: "textarea" }
+        ],
+        summary: item => `<h3>${item.nombre}</h3><div class="meta">${item.contacto || "Sin contacto"} · ${item.direccion || "Sin dirección"}</div>`,
+        badges: item => `<span class="badge cyan">${item.telefono || "Sin teléfono"}</span>`
+      },
+      pedidos: {
+        view: "pedidos",
+        key: "pedidos",
+        title: "Pedidos a proveedor",
+        help: "Controla reabastecimiento de productos con fecha de entrega.",
+        fields: [
+          { name: "proveedorId", label: "Proveedor", type: "select", options: () => options("proveedores", null, item => item.nombre) },
+          { name: "productoId", label: "Producto", type: "select", options: () => options("productos", null, item => item.nombre) },
+          { name: "cantidad", label: "Cantidad", type: "number", value: "1", required: true },
+          { name: "estado", label: "Estado", type: "select", options: () => `<option>Solicitado</option><option>En tránsito</option><option>Recibido</option><option>Cancelado</option>` },
+          { name: "fechaEntrega", label: "Fecha de entrega", type: "date", value: today }
+        ],
+        normalize: data => { data.cantidad = Number(data.cantidad); },
+        summary: item => `<h3>Pedido #${item.id} · ${providerName(item.proveedorId)}</h3><div class="meta">${productName(item.productoId)} · ${item.cantidad} pieza(s) · entrega ${item.fechaEntrega}</div>`,
+        badges: item => `<span class="badge gold">${item.estado}</span>`
+      },
+      facturas: {
+        view: "facturas",
+        key: "facturas",
+        title: "Facturación",
+        help: "Relaciona clientes y ventas con estado fiscal.",
+        fields: [
+          { name: "clienteId", label: "Cliente", type: "select", options: () => options("clientes", null, item => item.nombre) },
+          { name: "ventaId", label: "Venta", type: "select", options: () => options("ventas", null, item => `#${item.id} - ${clientName(item.clienteId)}`) },
+          { name: "usoCfdi", label: "Uso CFDI", value: "G03" },
+          { name: "estado", label: "Estado", type: "select", options: () => `<option>Pendiente</option><option>Emitida</option><option>Cancelada</option>` }
+        ],
+        summary: item => `<h3>Factura #${item.id} · ${clientName(item.clienteId)}</h3><div class="meta">Venta #${item.ventaId} · CFDI ${item.usoCfdi}</div>`,
+        badges: item => `<span class="badge ${item.estado === "Emitida" ? "green" : "gold"}">${item.estado}</span>`
+      },
+      devoluciones: {
+        view: "devoluciones",
+        key: "devoluciones",
+        title: "Devoluciones",
+        help: "Da seguimiento a cambios, garantías y devoluciones.",
+        fields: [
+          { name: "clienteId", label: "Cliente", type: "select", options: () => options("clientes", null, item => item.nombre) },
+          { name: "ventaId", label: "Venta", type: "select", options: () => options("ventas", null, item => `#${item.id} - ${productName(item.productoId)}`) },
+          { name: "fecha", label: "Fecha", type: "date", value: today, required: true },
+          { name: "motivo", label: "Motivo", required: true },
+          { name: "estado", label: "Estado", type: "select", options: () => `<option>En revisión</option><option>Aprobada</option><option>Rechazada</option><option>Cerrada</option>` }
+        ],
+        summary: item => `<h3>Devolución #${item.id} · ${clientName(item.clienteId)}</h3><div class="meta">Venta #${item.ventaId} · ${item.motivo} · ${item.fecha}</div>`,
+        badges: item => `<span class="badge ${item.estado === "Cerrada" ? "green" : "gold"}">${item.estado}</span>`
+      }
+    };
+
+    function render() {
+      renderStats();
+      renderDashboard();
+      renderCatalog();
+      renderInventory();
+      renderReports();
+      renderAbout();
+      Object.values(configs).forEach(renderCrud);
+    }
+
+    renderNav();
+    render();
+  </script>
+</body>
+</html>
